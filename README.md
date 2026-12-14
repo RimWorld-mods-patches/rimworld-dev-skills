@@ -100,3 +100,12 @@ pinned shared commit.
 | Unrelated skill replacement or feature-branch merging | Declined: outside this migration |
 | Publishing shared skills | Published to RimWorld-mods-patches/rimworld-dev-skills |
 | Pushing consumer mod repositories | Deferred until explicitly requested |
+
+## License
+
+MIT, see [LICENSE](LICENSE). The skills are vendored into both MIT and Apache-2.0
+mods, and each `.shared/rimworld-dev-skills` copy carries this LICENSE.
+
+The build-mod decompile helper uses ICSharpCode.Decompiler (MIT), restored from
+NuGet, not vendored. RimWorld and its assets belong to Ludeon Studios; this
+repository ships no game code or assets.
