@@ -1,16 +1,48 @@
+import contextlib
+import http.server
 import importlib.util
 import io
 import json
 import os
 from pathlib import Path
 import tempfile
+import threading
 import unittest
+import urllib.error
 from unittest.mock import patch
 import zipfile
 
 spec = importlib.util.spec_from_file_location("setup_dev", Path(__file__).with_name("setup-dev.py"))
 setup_dev = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(setup_dev)
+
+
+@contextlib.contextmanager
+def serve(status, body):
+    """A one-answer HTTP server on a free loopback port; yields its base URL."""
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def answer(self):
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        do_GET = do_POST = answer
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.HTTPServer(("localhost", 0), Handler)
+    thread = threading.Thread(target=server.handle_request, daemon=True)
+    thread.start()
+    try:
+        yield "http://localhost:%d" % server.server_port
+    finally:
+        thread.join(5)
+        server.server_close()
 
 
 def about(folder, package):
@@ -187,11 +219,14 @@ class SetupTests(unittest.TestCase):
 
         process = Process()
 
-        def fake_api(base, path, post=False, timeout=10):
+        def fake_api(base, path, post=False, timeout=10, body=None):
             self.assertTrue(post)
-            self.assertEqual(setup_dev.SAVE_ROUTE + "Fixture-Disposable", path)
+            self.assertEqual("/api/v1/game/save", path)
+            # The waiting save: RIMAPI answers once the file is written, within its own 120 s.
+            self.assertEqual({"file_name": "Fixture-Disposable", "wait_for_write": True}, body)
+            self.assertGreater(timeout, 120)
             save.write_text("saved")
-            return {"success": True, "path": str(save), "tick": 1}
+            return {"success": True, "data": {"file_name": "Fixture-Disposable", "path": str(save), "bytes": 5, "tick": 1}}
 
         with patch.object(setup_dev, "running", return_value=[]), \
                 patch.object(setup_dev, "api_up", return_value=False), \
@@ -226,9 +261,11 @@ class SetupTests(unittest.TestCase):
         with patch.object(setup_dev, "running", return_value=[]), \
                 patch.object(setup_dev, "api_up", return_value=False), \
                 patch.object(setup_dev, "map_loaded", return_value=True), \
-                patch.object(setup_dev, "api", return_value={"success": False, "error": "no route"}), \
+                patch.object(setup_dev, "api", return_value={
+                    "success": False, "status": 500, "error_code": "internal_error",
+                    "errors": ["Timed out after 120 s waiting for the save to run; it may still complete."]}), \
                 patch.object(setup_dev.subprocess, "Popen", return_value=process):
-            with self.assertRaisesRegex(ValueError, "0.1.2 or later"):
+            with self.assertRaisesRegex(ValueError, "^Saving failed: HTTP 500 internal_error: Timed out after 120 s"):
                 self.create_baseline(self.values(), 5, log=lambda _: None)
         self.assertTrue(process.stopped)
 
@@ -238,6 +275,18 @@ class SetupTests(unittest.TestCase):
                               ({"success": False, "errors": ["Game not loaded"]}, False)):
             with self.subTest(reply=reply), patch.object(setup_dev, "api", return_value=reply):
                 self.assertEqual(loaded, setup_dev.map_loaded("http://localhost:1"))
+
+    def test_api_returns_rimapis_answer_on_an_error_status(self):
+        answer = {"success": False, "error_code": "validation_error", "errors": ["Request validation failed: file_name is required"]}
+        with serve(400, json.dumps(answer).encode()) as base:
+            result = setup_dev.api(base, "/api/v1/game/save", post=True, body={"wait_for_write": True})
+        self.assertEqual(dict(answer, status=400), result)
+        self.assertEqual("HTTP 400 validation_error: Request validation failed: file_name is required",
+                         setup_dev.api_error(result))
+
+    def test_api_raises_on_an_error_status_without_json(self):
+        with serve(502, b"<html>Bad gateway</html>") as base, self.assertRaises(urllib.error.HTTPError):
+            setup_dev.api(base, "/api/v1/game/state")
 
     def test_unsafe_release_zip_is_rejected(self):
         bad = Path(self.temp.name) / "bad.zip"

@@ -49,14 +49,13 @@ When everything else is ready and the baseline save is absent, `--apply` creates
 it: it refuses while the disposable profile runs or any game answers on the
 RIMAPI port, removes the throwaway `autostart.rws`, launches the profile with
 `-quicktest` (a new Crashlanded colony on a random tile), saves it under the
-`baseline_save` name through the RIMAPI Debug Actions `POST
-/api/v1/debug-actions/save?name=` endpoint (use companion release 0.3.1 for
-RimWorld 1.7; the save endpoint has existed since 0.1.2), checks the file in this
-profile, and stops the game it started. Without that companion, create a
+`baseline_save` name through RIMAPI's `POST /api/v1/game/save` with
+`wait_for_write` (RIMAPI 2.0.0), which answers once the file is written, checks the
+file in this profile, and stops the game it started. Without RIMAPI, create a
 developer quick-test colony by hand (main menu **Dev quicktest**), save it as the
 baseline name and stop the game before testing. A mod present in `Mods/`
-is not automatically active; the profile's `ModsConfig.xml` decides. RIMAPI and
-its companion are test instrumentation, not shipped mod dependencies.
+is not automatically active; the profile's `ModsConfig.xml` decides. RIMAPI is
+test instrumentation, not a shipped mod dependency.
 Optional-mod tests must restore the configured baseline order afterwards
 (`setup-dev.py --apply` resets it).
 
@@ -95,8 +94,8 @@ may belong to the user's normal game.
 
 ## Prefer the API
 
-The API starts after a colony loads, not at the main menu. For RimWorld 1.7, use
-current upstream RIMAPI 1.12.0. Use `localhost` (the
+The API starts after a colony loads, not at the main menu. Use RIMAPI 2.0.0
+(RimWorld 1.7 only). Use `localhost` (the
 tested macOS listener is IPv6-backed) and bypass proxies. Discover version-specific
 routes with `GET /api/v1/dev/endpoints`:
 
@@ -131,7 +130,7 @@ When it listens but the requests still fail, the agent's command sandbox is
 probably blocking local network access. Rerun the requests with network
 permission instead of restarting the game.
 
-Read [use-rimapi-debug-actions](../use-rimapi-debug-actions/SKILL.md) before invoking
+Read [use-rimapi](../use-rimapi/SKILL.md) before invoking
 a debug action. Prefer its checked runner for supported methods; require fresh
 completion/failure evidence for queued generation. HTTP success proves invocation
 only. Backgrounding/locking can delay requests: foreground the verified test game

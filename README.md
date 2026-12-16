@@ -1,7 +1,7 @@
 # Shared RimWorld development skills
 
 Authoritative workflows for `build-mod`, `run-rimworld-dev`,
-`use-rimapi-debug-actions`, and `version-bump`. No mod-specific project, save, event, or package IDs
+`use-rimapi`, and `version-bump`. No mod-specific project, save, event, or package IDs
 belong in these skills. Never embed a concrete username or home-directory path.
 
 ## Distribution
@@ -28,13 +28,13 @@ building, installing, or editing anything.
 links in the game's `Mods/` folder, windowed/muted developer preferences,
 GitHub-release test mods downloaded into `.runtime/mods`, and finally the
 baseline save, created by launching the profile with `-quicktest` and saving
-through RIMAPI Debug Actions. A consumer names where each non-official baseline
-mod comes from:
+through RIMAPI's waiting save (`POST /api/v1/game/save` with `wait_for_write`).
+A consumer names where each non-official baseline mod comes from:
 
 ```json
 "mod_sources": {
   "brrainz.harmony": {"workshop": "2009463077"},
-  "romangr.rimapi.debugactions": {"github_release": "RimWorld-mods-patches/rimapi-debug-actions"}
+  "redeyedev.rimapi": {"github_release": "IlyaChichkov/RIMAPI", "tag": "v2.0.0"}
 }
 ```
 
@@ -43,10 +43,10 @@ is used, and the release must have exactly one `.zip` asset. Set `GITHUB_TOKEN`
 if the anonymous GitHub API rate limit is hit, and `RW_WORKSHOP_DIR` when the
 game is not inside a Steam library.
 
-For RimWorld 1.7, use RIMAPI 1.12.0 and RIMAPI Debug Actions 0.3.1. Set that
-companion's `github_release.tag` to `v0.3.1` to pin the release. For RimWorld
-1.6, use companion release 0.2.0, the latest release tested with that version.
-Leave `tag` unset to select the latest stable release automatically.
+The skills target RimWorld 1.7 with RIMAPI 2.0.0 alone, which lists, runs and
+saves through its own routes. Leave `tag` unset to select the latest stable
+release automatically. RimWorld 1.6 needs RIMAPI 1.12 plus the RIMAPI Debug
+Actions companion, from the skills at commit 92a7680.
 
 ## Maintainer workflow
 
@@ -74,7 +74,7 @@ be ported to the authoritative repository before synchronizing again.
 ## Validation
 
 ```sh
-python3 -m unittest discover -s skills/use-rimapi-debug-actions/scripts -p 'test_*.py'
+python3 -m unittest discover -s skills/use-rimapi/scripts -p 'test_*.py'
 python3 -m unittest discover -s skills/version-bump/scripts -p 'test_*.py'
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
