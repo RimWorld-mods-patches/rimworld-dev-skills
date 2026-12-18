@@ -24,11 +24,13 @@ OPENING_SECTIONS = re.compile(r"evidence|cause|log|technical", re.I)
 ABBREVIATION = re.compile(r"\b([A-Z][A-Z]+)s?\b")
 ALLOWED_ABBREVIATIONS = {"OK"}
 TITLE_PREFIX = re.compile(r"^\s*(\[[^\]]*\]|(bug|mp|multiplayer|issue|fix)\s*:)", re.I)
+IP_ADDRESS = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+VERSION_BEFORE = re.compile(r"(version|ver\.?|\bv)\s*`?$", re.I)  # "version 3.0.5.0" is not an address
 PRIVACY = [
     (re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+(?!<user>)[^\\/\s`'\"<>]+", re.I),
      "a Windows user path; write C:\\Users\\<user>"),
     (re.compile(r"\b7656119\d{10}\b"), "a Steam ID; redact it"),
-    (re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b"), "something that looks like an IP address; redact it"),
+    (IP_ADDRESS, "something that looks like an IP address; redact it"),
     (re.compile(r"multica\.ai|mention://", re.I), "an internal Multica link; remove it"),
 ]
 ATTRIBUTION = re.compile(r"generated with|requested by|co-authored-by|multica agent", re.I)
@@ -136,6 +138,8 @@ def check_body(body):
 
     for pattern, message in PRIVACY:
         for match in pattern.finditer(body):
+            if pattern is IP_ADDRESS and VERSION_BEFORE.search(body[max(0, match.start() - 12):match.start()]):
+                continue
             problems.append(f"privacy: '{match.group(0)}' is {message}")
     for match in ATTRIBUTION.finditer(body):
         problems.append(f"attribution: remove '{match.group(0)}'")

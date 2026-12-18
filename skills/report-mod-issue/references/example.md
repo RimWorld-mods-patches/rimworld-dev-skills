@@ -35,7 +35,7 @@ The two players' games then stop matching, which MP calls a desync.
   1. Harmony (`brrainz.harmony`), Workshop 2009463077
   2. Core
   3. Multiplayer (`rwmt.Multiplayer`)
-  4. Nice Health Tab (`Andromeda.NiceHealthTab`), Workshop 3328729902, files dated 2026-10-25
+  4. Nice Health Tab (`Andromeda.NiceHealthTab`), Workshop 3328729902, `1.7/Assemblies/NiceHediffTab.dll` dated 2026-12-11
 
 ## Steps to reproduce
 

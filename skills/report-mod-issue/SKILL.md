@@ -17,11 +17,16 @@ different draft as approval.
    upstream issue. Say which one it is and why in one sentence.
 2. **Find where reports go.** Read the mod's `About/About.xml` (`url`), the
    Workshop page and the repository. Note forks: the About URL can point to a
-   fork with issues turned off while the original repo takes them.
+   fork with issues turned off while the original repo takes them. If the repo
+   that takes issues looks abandoned (no push for years) or the Workshop item
+   is published by someone else, name both places in the approval comment and
+   let the person choose. If the Workshop page cannot be read (Steam often
+   answers HTTP 429), say so in the approval comment and ask the person to
+   check it for a source link, a Discord link and existing reports.
 3. **No GitHub issues?** If the mod has no public repository or its issues are
-   off (Workshop-only mods), still write the draft. Post it as a Multica comment
-   and say it must be posted by a person on the Workshop page or Discord. Stop
-   there.
+   off (Workshop-only mods), still do steps 2 to 4 and post the approval comment
+   from step 5, marked "Workshop only: a person posts this on the Workshop page
+   or Discord". Skip the filing.
 4. **Duplicates.** Search open and closed issues
    (`gh issue list -R <owner>/<repo> --state all --search "<keywords>"`, then
    read likely matches). If one matches, draft a comment with the new evidence
@@ -43,9 +48,17 @@ when the bug needs multiplayer. Examples: `Replace designator always uses wood`,
 such as `[Bug]` or `MP:`, no trailing full stop, under 80 characters.
 
 **Facts only.** Every version, Workshop ID, update date, case ID and log line
-comes from something you read or ran in this session. Mark anything predicted
-but not reproduced as predicted. Ask the person for what you cannot find, such
-as their OS or an exact mod update date.
+comes from something you read or ran in this session, or from a recorded
+result (a pull request, a ticket comment) that you name as the source. Mark anything predicted
+but not reproduced as predicted, for example `**Actual (single player,
+predicted):**` next to `**Actual (multiplayer, tested):**`. Ask the person for
+what you cannot find, such as their OS or an exact mod update date.
+
+**Confirming a cause without source.** Decompile the mod's per-version
+`<version>/Assemblies/*.dll` (for example with `ilspycmd`) into a scratch
+folder outside any repository, and compare builds when a version changed the
+behaviour. Cite types and methods, not decompiled line numbers. Put a mod name
+that holds an abbreviation tag, such as `[PL] Trading Spot`, in backticks.
 
 ## 3. Plain language (WCAG 2.2, Guideline 3.1 Readable)
 
@@ -59,12 +72,13 @@ as their OS or an exact mod update date.
 | 3.1.6 Pronunciation | Where a word means different things depending on how it is read (for example "read", or "live" as in live tests), reword it so it has one meaning. |
 
 Before you post the draft for approval, reread it against this table and fix
-anything that fails. Then run the checker, which catches the mechanical part
-(sentence length, unexplained abbreviations, title format, redaction,
-attribution):
+anything that fails. Then run the checker from this skill's folder, which
+catches the mechanical part (sentence length, unexplained abbreviations, title
+format, redaction, attribution). Use any Python 3 launcher, for example
+`python3`, `py -3` or `uv run --no-project python`:
 
 ```sh
-python3 scripts/check_draft.py draft.md
+python3 scripts/check_draft.py <path-to>/draft.md
 ```
 
 The draft file starts with `Title: <title>`, a blank line, then the body. Fix

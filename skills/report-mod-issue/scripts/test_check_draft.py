@@ -98,6 +98,7 @@ class CheckDraftTests(unittest.TestCase):
                 found = problems(GOOD + "\n```\n" + leak + "\n```\n")
                 self.assertTrue(any(p.startswith("privacy:") for p in found))
         self.assertEqual([], problems(GOOD + "\n```\nC:\\Users\\<user>\\AppData\n```\n"))
+        self.assertEqual([], problems(GOOD + "\nHarmony version 3.0.5.0 and v1.2.3.4 and version `3.0.5.0`.\n"))
 
     def test_attribution(self):
         for line in ("Generated with Claude Code", "Requested by someone", "— Claude, Multica agent"):
