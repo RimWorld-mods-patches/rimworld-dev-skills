@@ -16,6 +16,10 @@ GOOD = """Title: Replace designator always uses wood
 The replace tool always builds the new wall from wood.
 The player picked steel, so the colony loses wood.
 
+## Savegame
+
+No savegame: it happens on any new colony.
+
 ## Steps to reproduce
 
 1. Pick the replace tool and choose steel.
@@ -99,6 +103,28 @@ class CheckDraftTests(unittest.TestCase):
                 self.assertTrue(any(p.startswith("privacy:") for p in found))
         self.assertEqual([], problems(GOOD + "\n```\nC:\\Users\\<user>\\AppData\n```\n"))
         self.assertEqual([], problems(GOOD + "\nHarmony version 3.0.5.0 and v1.2.3.4 and version `3.0.5.0`.\n"))
+
+    def test_savegame_section_is_required_and_filled(self):
+        without = GOOD.replace("## Savegame\n\nNo savegame: it happens on any new colony.\n\n", "")
+        self.assertTrue(any(p.startswith("savegame: add") for p in problems(without)))
+        empty = GOOD.replace("No savegame: it happens on any new colony.\n", "")
+        self.assertTrue(any(p.startswith("savegame: describe") for p in problems(empty)))
+
+    def test_workshop_ids_are_linked(self):
+        bare = GOOD + "\n## Environment\n\n1. Harmony (`brrainz.harmony`), Workshop 2009463077\n"
+        self.assertTrue(any(p.startswith("mods: link the Workshop item") for p in problems(bare)))
+        linked = GOOD + ("\n## Environment\n\n1. Harmony (`brrainz.harmony`), Workshop "
+                         "[2009463077](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)\n")
+        self.assertEqual([], problems(linked))
+
+    def test_our_multiplayer_builds_need_a_download_link(self):
+        for package in ("rwmt.Multiplayer", "rwmt.MultiplayerCompatibility"):
+            with self.subTest(package=package):
+                bare = GOOD + f"\n## Environment\n\n1. Multiplayer (`{package}`), build 20261206+457e0f2\n"
+                self.assertTrue(any(p.startswith("mods: add a [download]") for p in problems(bare)))
+                linked = bare.rstrip("\n") + (", [download](https://github.com/RimWorld-mods-patches/"
+                                               "Multiplayer/releases/download/integration-latest/x.zip)\n")
+                self.assertEqual([], problems(linked))
 
     def test_attribution(self):
         for line in ("Generated with Claude Code", "Requested by someone", "— Claude, Multica agent"):

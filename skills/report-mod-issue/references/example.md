@@ -14,6 +14,10 @@ Notes on choices made here:
   Evidence and Cause, which each open with one plain sentence.
 - The "Environment" lines come from the installed files: `Version.txt`,
   `About/About.xml`, `PublishedFileId.txt` and the `1.7/Assemblies` folder.
+  Workshop IDs are links, and our Multiplayer build has a `download` link to
+  the exact release asset that was tested, so a reviewer can install the same
+  mods. Multiplayer Compatibility is left out because this bug does not need it.
+- The save is attached, and the Savegame section says what is in it.
 
 ---
 
@@ -32,14 +36,21 @@ The two players' games then stop matching, which MP calls a desync.
 - Downloadable content (DLC): none
 - Operating system: Windows 11
 - Mods, in load order:
-  1. Harmony (`brrainz.harmony`), Workshop 2009463077
+  1. Harmony (`brrainz.harmony`), Workshop [2009463077](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
   2. Core
-  3. Multiplayer (`rwmt.Multiplayer`)
-  4. Nice Health Tab (`Andromeda.NiceHealthTab`), Workshop 3328729902, `1.7/Assemblies/NiceHediffTab.dll` dated 2026-12-11
+  3. Multiplayer (`rwmt.Multiplayer`), build 20261206+457e0f2, [download](https://github.com/RimWorld-mods-patches/Multiplayer/releases/download/integration-latest/Multiplayer-mod-integration.20261206%2B457e0f2.zip)
+  4. Nice Health Tab (`Andromeda.NiceHealthTab`), Workshop [3328729902](https://steamcommunity.com/sharedfiles/filedetails/?id=3328729902), `1.7/Assemblies/NiceHediffTab.dll` dated 2026-12-11
+
+## Savegame
+
+The attached `nice-health-tab-self-tend.zip` holds one save made with exactly these mods.
+The colony has one colonist and nothing else.
+The colonist has self-tend off and one surgery waiting.
+Load it in single player to check the mods, or host it to reproduce the bug.
 
 ## Steps to reproduce
 
-1. Host: start a multiplayer game with one colonist.
+1. Host: host the attached save as a multiplayer game.
 2. Client: join the game.
 3. Client: select the colonist and open the Health tab.
 4. Client: tick the self-tend box.

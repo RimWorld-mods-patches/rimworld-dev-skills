@@ -20,14 +20,20 @@ desync (the two players' games stop matching), a wrong result or an error.>
 - Downloadable content (DLC): <none, or the list>
 - Operating system: <name and version>
 - Mods, in load order (the smallest list that reproduces it):
-  1. Harmony (`brrainz.harmony`), Workshop <id>, updated <YYYY-MM-DD>
-  2. <Mod name> (`<packageId>`), version <x.y.z or "none">, Workshop <id>, updated <YYYY-MM-DD>
+  1. Harmony (`brrainz.harmony`), Workshop [2009463077](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077), updated <YYYY-MM-DD>
+  2. Core
+  3. Multiplayer (`rwmt.Multiplayer`), build <date>+<commit>, [download](<Multiplayer-mod-*.zip asset URL>)
+  4. Multiplayer Compatibility (`rwmt.MultiplayerCompatibility`), build <date>+<commit>, [download](<Multiplayer-Compatibility-integration.*.zip asset URL>)
+  5. <Mod name> (`<packageId>`), version <x.y.z or "none">, Workshop [<id>](https://steamcommunity.com/sharedfiles/filedetails/?id=<id>), updated <YYYY-MM-DD>
+
+<Keep Multiplayer and Multiplayer Compatibility only when the bug needs them.>
 
 ## Savegame
 
-<Optional. Attach a zip of a save made with exactly the environment above.
-Set the colony up only for this bug and remove everything extra: if two
-colonists are needed, there are exactly two.>
+<Attach a zip of a save made with exactly the environment above. Set the
+colony up only for this bug and remove everything extra: if two colonists are
+needed, there are exactly two. Say what is in it. Only if there is no save,
+write "No savegame:" and the reason.>
 
 ## Steps to reproduce
 

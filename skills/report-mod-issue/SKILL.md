@@ -54,6 +54,32 @@ but not reproduced as predicted, for example `**Actual (single player,
 predicted):**` next to `**Actual (multiplayer, tested):**`. Ask the person for
 what you cannot find, such as their OS or an exact mod update date.
 
+**Mod list with links,** so a reviewer can set up the same mods quickly:
+
+- A Workshop mod: `Workshop [<id>](https://steamcommunity.com/sharedfiles/filedetails/?id=<id>)`.
+- Our Multiplayer fork (`rwmt.Multiplayer` built from
+  `RimWorld-mods-patches/Multiplayer`): add `[download](<url>)`, the
+  `Multiplayer-mod-*.zip` asset of the build you tested.
+- Our Multiplayer Compatibility build (`rwmt.MultiplayerCompatibility` from
+  `RimWorld-mods-patches/Multiplayer-Compatibility`): add `[download](<url>)`,
+  the `Multiplayer-Compatibility-integration.*.zip` asset of the build you tested.
+- Find the asset URL with
+  `gh release view integration-latest -R RimWorld-mods-patches/<repo> --json assets --jq '.assets[] | .name + " " + .url'`.
+  Take the mod zip, not the `livetests` or `server` assets, and check its
+  build stamp (`<date>+<commit>`) matches the build you ran. If that build is
+  no longer in the release, name the stamp and say so in the approval comment.
+
+**Savegame: attach one.** A reviewer reproduces fastest from a save, so the
+draft should include one. Make it with exactly the environment above and the
+same mod list, with the colony set up only for this bug: if two colonists are
+needed, there are exactly two. Save through the game or RIMAPI
+(`POST /api/v1/game/save` with `wait_for_write`, see the `use-rimapi` skill),
+zip the `.rws` file, and attach the zip to the approval comment so the person
+can upload it with the issue. For a multiplayer bug, make a single-player save
+that the host can load and host. Leaving the save out is an exception: keep
+the Savegame section and write in it why there is none, for example "No
+savegame: it happens on any new colony".
+
 **Confirming a cause without source.** Decompile the mod's per-version
 `<version>/Assemblies/*.dll` (for example with `ilspycmd`) into a scratch
 folder outside any repository, and compare builds when a version changed the
@@ -74,7 +100,7 @@ that holds an abbreviation tag, such as `[PL] Trading Spot`, in backticks.
 Before you post the draft for approval, reread it against this table and fix
 anything that fails. Then run the checker from this skill's folder, which
 catches the mechanical part (sentence length, unexplained abbreviations, title
-format, redaction, attribution). Use any Python 3 launcher, for example
+format, the Savegame section, mod list links, redaction, attribution). Use any Python 3 launcher, for example
 `python3`, `py -3` or `uv run --no-project python`:
 
 ```sh

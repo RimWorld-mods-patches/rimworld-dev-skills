@@ -6,7 +6,9 @@ whose draft sits in a fenced ```markdown block (such as references/example.md) i
 also accepted: the first fenced block starting with `Title:` is checked.
 
 Checked: title format, sentence length in the plain sections, abbreviations
-spelled out on first use, leftover template hints, redaction and attribution.
+spelled out on first use, a Savegame section, linked Workshop IDs and a
+download or Workshop link for Multiplayer and Multiplayer Compatibility,
+leftover template hints, redaction and attribution.
 Not checked (the agent judges these): idioms, jargon, words with two readings,
 and whether the text is in one language.
 
@@ -131,6 +133,8 @@ def check_body(body):
             problems.append(f"abbreviation: spell out '{abbreviation}' on first use, "
                             f"for example 'full words ({abbreviation})'")
 
+    problems.extend(check_environment(body))
+
     for line in prose(body).splitlines():
         hint = re.search(r"<[a-z][^<>\n]*>", line)
         if hint and hint.group(0) != "<user>":
@@ -143,6 +147,28 @@ def check_body(body):
             problems.append(f"privacy: '{match.group(0)}' is {message}")
     for match in ATTRIBUTION.finditer(body):
         problems.append(f"attribution: remove '{match.group(0)}'")
+    return problems
+
+
+def check_environment(body):
+    """Savegame section present and filled; mod list entries carry links a reviewer can follow."""
+    problems = []
+    raw = re.sub(r"^```.*?^```\s*$", "", body, flags=re.M | re.S)
+    found = dict(sections(raw))
+    savegame = next((text for heading, text in found.items() if re.search(r"save", heading, re.I)), None)
+    if savegame is None:
+        problems.append("savegame: add a Savegame section with the attached save, "
+                        "or 'No savegame:' and the reason")
+    elif not savegame.strip():
+        problems.append("savegame: describe the attached save, or write 'No savegame:' and the reason")
+    for match in re.finditer(r"\bWorkshop\s+(?:ID\s+)?(\d{6,})", raw):
+        problems.append(f"mods: link the Workshop item, as 'Workshop [{match.group(1)}]"
+                        f"(https://steamcommunity.com/sharedfiles/filedetails/?id={match.group(1)})'")
+    for line in raw.splitlines():
+        for package in re.findall(r"`(rwmt\.Multiplayer(?:Compatibility)?)`", line):
+            if "[download](https://" not in line and "steamcommunity.com" not in line:
+                problems.append(f"mods: add a [download](...) link to the tested build for `{package}`, "
+                                f"or its Workshop link")
     return problems
 
 
