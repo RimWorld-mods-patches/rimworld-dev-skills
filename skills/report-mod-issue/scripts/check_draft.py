@@ -7,7 +7,8 @@ also accepted: the first fenced block starting with `Title:` is checked.
 
 Checked: title format, sentence length in the plain sections, abbreviations
 spelled out on first use, a Savegame section, linked Workshop IDs and a
-download or Workshop link for Multiplayer and Multiplayer Compatibility,
+release page link and file name (or a Workshop link) for Multiplayer and
+Multiplayer Compatibility,
 leftover template hints, redaction and attribution.
 Not checked (the agent judges these): idioms, jargon, words with two readings,
 and whether the text is in one language.
@@ -166,9 +167,11 @@ def check_environment(body):
                         f"(https://steamcommunity.com/sharedfiles/filedetails/?id={match.group(1)})'")
     for line in raw.splitlines():
         for package in re.findall(r"`(rwmt\.Multiplayer(?:Compatibility)?)`", line):
-            if "[download](https://" not in line and "steamcommunity.com" not in line:
-                problems.append(f"mods: add a [download](...) link to the tested build for `{package}`, "
-                                f"or its Workshop link")
+            release = re.search(r"\]\(https://github\.com/[^)\s]+/releases/tag/[^)\s]+\)", line)
+            file_name = re.search(r"`[^`]+\.zip`", line)
+            if "steamcommunity.com" not in line and not (release and file_name):
+                problems.append(f"mods: for `{package}`, link the GitHub release page (.../releases/tag/...) "
+                                f"and name the tested `.zip` file, or link its Workshop item")
     return problems
 
 

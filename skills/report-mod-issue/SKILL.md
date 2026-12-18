@@ -58,16 +58,18 @@ what you cannot find, such as their OS or an exact mod update date.
 
 - A Workshop mod: `Workshop [<id>](https://steamcommunity.com/sharedfiles/filedetails/?id=<id>)`.
 - Our Multiplayer fork (`rwmt.Multiplayer` built from
-  `RimWorld-mods-patches/Multiplayer`): add `[download](<url>)`, the
-  `Multiplayer-mod-*.zip` asset of the build you tested.
-- Our Multiplayer Compatibility build (`rwmt.MultiplayerCompatibility` from
-  `RimWorld-mods-patches/Multiplayer-Compatibility`): add `[download](<url>)`,
-  the `Multiplayer-Compatibility-integration.*.zip` asset of the build you tested.
-- Find the asset URL with
-  `gh release view integration-latest -R RimWorld-mods-patches/<repo> --json assets --jq '.assets[] | .name + " " + .url'`.
-  Take the mod zip, not the `livetests` or `server` assets, and check its
-  build stamp (`<date>+<commit>`) matches the build you ran. If that build is
-  no longer in the release, name the stamp and say so in the approval comment.
+  `RimWorld-mods-patches/Multiplayer`) and our Multiplayer Compatibility build
+  (`rwmt.MultiplayerCompatibility` from
+  `RimWorld-mods-patches/Multiplayer-Compatibility`): link the GitHub release
+  page, not the file, and name the file to download in the text. For example:
+  ``from the [integration release](https://github.com/RimWorld-mods-patches/Multiplayer/releases/tag/integration-latest), download `Multiplayer-mod-integration.20261206+457e0f2.zip` ``.
+- Find the file name with
+  `gh release view integration-latest -R RimWorld-mods-patches/<repo> --json assets --jq '.assets[].name'`.
+  Name the mod zip (`Multiplayer-mod-*.zip` or
+  `Multiplayer-Compatibility-integration.*.zip`), not the `livetests` or
+  `server` files, and check its build stamp (`<date>+<commit>`) matches the
+  build you ran. If that build is no longer in the release, name the stamp and
+  say so in the approval comment.
 
 **Savegame: attach one.** A reviewer reproduces fastest from a save, so the
 draft should include one. Make it with exactly the environment above and the

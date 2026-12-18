@@ -117,13 +117,19 @@ class CheckDraftTests(unittest.TestCase):
                          "[2009463077](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)\n")
         self.assertEqual([], problems(linked))
 
-    def test_our_multiplayer_builds_need_a_download_link(self):
+    def test_our_multiplayer_builds_need_a_release_link_and_file_name(self):
         for package in ("rwmt.Multiplayer", "rwmt.MultiplayerCompatibility"):
             with self.subTest(package=package):
                 bare = GOOD + f"\n## Environment\n\n1. Multiplayer (`{package}`), build 20261206+457e0f2\n"
-                self.assertTrue(any(p.startswith("mods: add a [download]") for p in problems(bare)))
-                linked = bare.rstrip("\n") + (", [download](https://github.com/RimWorld-mods-patches/"
+                self.assertTrue(any(p.startswith(f"mods: for `{package}`") for p in problems(bare)))
+                release = ("[integration release](https://github.com/RimWorld-mods-patches/"
+                           "Multiplayer/releases/tag/integration-latest)")
+                no_file = bare.rstrip("\n") + f": from the {release}\n"
+                self.assertTrue(any(p.startswith(f"mods: for `{package}`") for p in problems(no_file)))
+                direct = bare.rstrip("\n") + (", [download](https://github.com/RimWorld-mods-patches/"
                                                "Multiplayer/releases/download/integration-latest/x.zip)\n")
+                self.assertTrue(any(p.startswith(f"mods: for `{package}`") for p in problems(direct)))
+                linked = no_file.rstrip("\n") + ", download `Multiplayer-mod-integration.20261206+457e0f2.zip`\n"
                 self.assertEqual([], problems(linked))
 
     def test_attribution(self):

@@ -14,8 +14,8 @@ Notes on choices made here:
   Evidence and Cause, which each open with one plain sentence.
 - The "Environment" lines come from the installed files: `Version.txt`,
   `About/About.xml`, `PublishedFileId.txt` and the `1.7/Assemblies` folder.
-  Workshop IDs are links, and our Multiplayer build has a `download` link to
-  the exact release asset that was tested, so a reviewer can install the same
+  Workshop IDs are links. Our Multiplayer build links its GitHub release page
+  and names the exact file that was tested, so a reviewer can install the same
   mods. Multiplayer Compatibility is left out because this bug does not need it.
 - The save is attached, and the Savegame section says what is in it.
 
@@ -38,7 +38,7 @@ The two players' games then stop matching, which MP calls a desync.
 - Mods, in load order:
   1. Harmony (`brrainz.harmony`), Workshop [2009463077](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077)
   2. Core
-  3. Multiplayer (`rwmt.Multiplayer`), build 20261206+457e0f2, [download](https://github.com/RimWorld-mods-patches/Multiplayer/releases/download/integration-latest/Multiplayer-mod-integration.20261206%2B457e0f2.zip)
+  3. Multiplayer (`rwmt.Multiplayer`), build 20261206+457e0f2: from the [integration release](https://github.com/RimWorld-mods-patches/Multiplayer/releases/tag/integration-latest), download `Multiplayer-mod-integration.20261206+457e0f2.zip`
   4. Nice Health Tab (`Andromeda.NiceHealthTab`), Workshop [3328729902](https://steamcommunity.com/sharedfiles/filedetails/?id=3328729902), `1.7/Assemblies/NiceHediffTab.dll` dated 2026-12-11
 
 ## Savegame

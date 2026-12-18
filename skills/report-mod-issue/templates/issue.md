@@ -22,8 +22,8 @@ desync (the two players' games stop matching), a wrong result or an error.>
 - Mods, in load order (the smallest list that reproduces it):
   1. Harmony (`brrainz.harmony`), Workshop [2009463077](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077), updated <YYYY-MM-DD>
   2. Core
-  3. Multiplayer (`rwmt.Multiplayer`), build <date>+<commit>, [download](<Multiplayer-mod-*.zip asset URL>)
-  4. Multiplayer Compatibility (`rwmt.MultiplayerCompatibility`), build <date>+<commit>, [download](<Multiplayer-Compatibility-integration.*.zip asset URL>)
+  3. Multiplayer (`rwmt.Multiplayer`), build <date>+<commit>: from the [integration release](https://github.com/RimWorld-mods-patches/Multiplayer/releases/tag/integration-latest), download `Multiplayer-mod-integration.<date>+<commit>.zip`
+  4. Multiplayer Compatibility (`rwmt.MultiplayerCompatibility`), build <date>+<commit>: from the [integration release](https://github.com/RimWorld-mods-patches/Multiplayer-Compatibility/releases/tag/integration-latest), download `Multiplayer-Compatibility-integration.<date>+<commit>.zip`
   5. <Mod name> (`<packageId>`), version <x.y.z or "none">, Workshop [<id>](https://steamcommunity.com/sharedfiles/filedetails/?id=<id>), updated <YYYY-MM-DD>
 
 <Keep Multiplayer and Multiplayer Compatibility only when the bug needs them.>
