@@ -1,0 +1,103 @@
+---
+name: report-mod-issue
+description: Draft and file a bug report in another RimWorld mod's repository (an "upstream" issue), with a fixed title format, the target repository's own issue template or a nine-section fallback, plain-language rules from WCAG 2.2 Guideline 3.1, redaction and a person's approval before posting. Use whenever a finding belongs to a mod itself rather than to Multiplayer-Compatibility or our own code, for example a mod dropping its Multiplayer API, a mod reading the viewed map during a tick, or any request to "report this upstream", "open an issue on the mod's repo", "draft an upstream issue" or "tell the mod author".
+---
+
+# Report a mod issue upstream
+
+**Approval rule:** draft the issue, and file it only after a person approves
+it. Upstream issues are public and go out under a personal GitHub account.
+Never post first, and never treat silence or an earlier approval of a
+different draft as approval.
+
+## 1. Check before drafting
+
+1. **Is it the mod's bug?** File upstream only when the cause is in the mod's
+   own code or packaging. A gap in our compat patch is a compat ticket, not an
+   upstream issue. Say which one it is and why in one sentence.
+2. **Find where reports go.** Read the mod's `About/About.xml` (`url`), the
+   Workshop page and the repository. Note forks: the About URL can point to a
+   fork with issues turned off while the original repo takes them.
+3. **No GitHub issues?** If the mod has no public repository or its issues are
+   off (Workshop-only mods), still write the draft. Post it as a Multica comment
+   and say it must be posted by a person on the Workshop page or Discord. Stop
+   there.
+4. **Duplicates.** Search open and closed issues
+   (`gh issue list -R <owner>/<repo> --state all --search "<keywords>"`, then
+   read likely matches). If one matches, draft a comment with the new evidence
+   for that issue instead of a new issue.
+5. **The repo's own template comes first.** Look in `.github/ISSUE_TEMPLATE/`
+   (issue forms `*.yml` and Markdown `*.md`), `.github/ISSUE_TEMPLATE.md` and
+   `CONTRIBUTING*`. If there is one, fill it: keep every required field and its
+   headings, and put the facts our fallback sections would carry into its
+   fields. Use the fallback sections only when the repo has no template.
+
+## 2. Draft
+
+Read `templates/issue.md` and fill it. Read `references/example.md` for one
+finished issue built from a real finding.
+
+**Title:** `<feature> <what goes wrong>`. Add ` in multiplayer` at the end only
+when the bug needs multiplayer. Examples: `Replace designator always uses wood`,
+`Self-tend toggle changes only one player's game in multiplayer`. No prefixes
+such as `[Bug]` or `MP:`, no trailing full stop, under 80 characters.
+
+**Facts only.** Every version, Workshop ID, update date, case ID and log line
+comes from something you read or ran in this session. Mark anything predicted
+but not reproduced as predicted. Ask the person for what you cannot find, such
+as their OS or an exact mod update date.
+
+## 3. Plain language (WCAG 2.2, Guideline 3.1 Readable)
+
+| Criterion | Rule for issue text |
+| --- | --- |
+| 3.1.1 Language of Page | Write the whole issue in one language: the repo's language, English by default. |
+| 3.1.2 Language of Parts | Put code, identifiers, file paths and log lines in backticks or code blocks. Quote text in another language and say which language it is. |
+| 3.1.3 Unusual Words | Explain jargon the first time it appears, for example "desync (the two players' games stop matching)" or "tick (one step of the game simulation)". No idioms. |
+| 3.1.4 Abbreviations | Spell out each abbreviation on first use, such as "downloadable content (DLC)" and "Multiplayer (MP)". |
+| 3.1.5 Reading Level | Summary, Steps to reproduce, and Expected and actual are readable at a lower secondary school level: sentences under 20 words, common words, active voice, one idea per sentence. Technical depth goes in Evidence and Cause, which open with a one-sentence plain summary. |
+| 3.1.6 Pronunciation | Where a word means different things depending on how it is read (for example "read", or "live" as in live tests), reword it so it has one meaning. |
+
+Before you post the draft for approval, reread it against this table and fix
+anything that fails. Then run the checker, which catches the mechanical part
+(sentence length, unexplained abbreviations, title format, redaction,
+attribution):
+
+```sh
+python3 scripts/check_draft.py draft.md
+```
+
+The draft file starts with `Title: <title>`, a blank line, then the body. Fix
+every reported problem, or say in the approval request why one is a false
+positive. The checker does not judge idioms, jargon or two-way words; you do.
+
+## 4. Privacy and attribution
+
+- Redact Steam IDs (`7656119…`), Windows user paths (`C:\Users\<name>` becomes
+  `C:\Users\<user>`), user names, IP addresses and internal links (Multica,
+  private repos) from logs and text.
+- Links: only public ones that matter for this issue, such as our compat pull
+  request or the live-test suite in Multiplayer-Compatibility. No Multica links.
+- No "Generated with Claude Code", no "Requested by", no agent signature in
+  the upstream text.
+
+## 5. Approval, then filing
+
+1. Post the draft as a comment on the Multica ticket: target repository (or
+   "Workshop only"), duplicate search result, which template you used, then
+   the title and body in a fenced `markdown` block. Leave the ticket waiting
+   for a person.
+2. File only after a person approves in the ticket, and file exactly the
+   approved text: `gh issue create -R <owner>/<repo> --title "<title>" --body-file draft.md`
+   (body without the `Title:` line), or post the approved comment on the
+   duplicate issue.
+3. After filing: link the issue URL on the Multica ticket, add the `upstream`
+   label to the ticket, and note the URL on the compat fix ticket if there is one.
+
+## When to stop and ask
+
+- The cause could be in our compat code or in the mod: ask before drafting.
+- You cannot reproduce it and have only a code reading: say so in the draft
+  and ask whether to file it as predicted.
+- The repo's template asks for something you cannot get (a save, a video,
+  a full mod list from a player): leave the field visibly empty and ask.

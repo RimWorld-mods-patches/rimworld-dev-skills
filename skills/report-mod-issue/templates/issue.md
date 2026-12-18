@@ -1,0 +1,64 @@
+<!--
+Use this only when the target repository has no issue template of its own
+(.github/ISSUE_TEMPLATE/, .github/ISSUE_TEMPLATE.md, CONTRIBUTING). If it has
+one, fill that instead and carry these facts into its fields.
+
+Delete these comments and every hint line in angle brackets before you check
+the draft. Keep a section heading only when the section has content; the
+optional ones are marked.
+-->
+Title: <feature> <what goes wrong>[ in multiplayer]
+
+## Summary
+
+<One or two short sentences: what breaks and what the player sees, such as a
+desync (the two players' games stop matching), a wrong result or an error.>
+
+## Environment
+
+- RimWorld <version> (build <build number>)
+- Downloadable content (DLC): <none, or the list>
+- Operating system: <name and version>
+- Mods, in load order (the smallest list that reproduces it):
+  1. Harmony (`brrainz.harmony`), Workshop <id>, updated <YYYY-MM-DD>
+  2. <Mod name> (`<packageId>`), version <x.y.z or "none">, Workshop <id>, updated <YYYY-MM-DD>
+
+## Savegame
+
+<Optional. Attach a zip of a save made with exactly the environment above.
+Set the colony up only for this bug and remove everything extra: if two
+colonists are needed, there are exactly two.>
+
+## Steps to reproduce
+
+<Numbered. For multiplayer bugs, start each step with "Host:" or "Client:".>
+
+1. <step>
+2. <step>
+
+## Expected and actual
+
+**Expected:** <what should happen>
+
+**Actual:** <what happens>
+
+## Evidence
+
+<One plain sentence first. Then the live-test case ID and result, the runner
+command, and a trimmed log or desync trace in a code block.>
+
+## Cause
+
+<Optional. One plain sentence first. Then the file and method, and why it
+goes wrong, for example it runs interface code that changes game state, or it
+reads the viewed map during a tick (one step of the game simulation).>
+
+## Suggested fix
+
+<Optional. The smallest change, and an offer of a pull request when we can
+make one.>
+
+## Links
+
+<Optional. Only public links that matter for this issue, such as our compat
+pull request or the live-test suite. No Multica links.>
