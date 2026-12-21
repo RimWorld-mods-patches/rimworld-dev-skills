@@ -32,14 +32,18 @@ ABBREVIATION = re.compile(r"\b([A-Z][A-Z]+)s?\b")
 ALLOWED_ABBREVIATIONS = {"OK"}
 TITLE_PREFIX = re.compile(r"^\s*(\[[^\]]*\]|(bug|mp|multiplayer|issue|fix)\s*:)", re.I)
 IP_ADDRESS = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
-# A four-part number after "version", "v", a closing backtick or a closing parenthesis is a
-# version ("Harmony (`brrainz.harmony`) 3.0.5.0"), not an address.
-VERSION_BEFORE = re.compile(r"(?:(?:version|ver\.?|\bv)\s*`?|[`)][ \t]+)$", re.I)
+# A four-part number right after "version" or "v" is a version, not an address.
+VERSION_BEFORE = re.compile(r"(?:version|ver\.?|\bv)\s*`?$", re.I)
+# In a mod-list entry (never in a code block), a four-part number right after a package ID
+# or a closing parenthesis is a version too: "Harmony (`brrainz.harmony`) 3.0.5.0".
+AFTER_PACKAGE = re.compile(r"[`)][ \t]+$")
 HTML_TAGS = {"details", "summary", "br", "sub", "sup", "kbd", "b", "i", "code", "pre", "img", "p"}
+HTML_TAG = re.compile(r"</?([a-z]+)(?:\s+[a-z-]+=(?:\"[^\"]*\"|'[^']*'|[^\s>]+))*\s*/?>")
 ENVIRONMENT_SECTIONS = re.compile(r"environment|\bmods?\b|mod list|load order|version|setup", re.I)
 FENCED_BLOCK = re.compile(r"^(`{3,}|~{3,}).*?^\1\s*$", re.M | re.S)
 PRIVACY = [
-    (re.compile(r"(?:\b[A-Za-z]:[\\/]+Users|(?<![\w.])/Users|(?<![\w.])/home)[\\/]+(?!<user>)[^\\/\s`'\"<>]+"),
+    (re.compile(r"(?:\b[A-Za-z]:[\\/]+Users|(?<![\w.])/Users|(?<![\w.])/home)[\\/]+(?!<user>)[^\\/\s`'\"<>]+",
+                re.I),
      "a user home path; put <user> in place of the name"),
     (re.compile(r"\b7656119\d{10}\b"), "a Steam ID; redact it"),
     (IP_ADDRESS, "something that looks like an IP address; redact it"),
@@ -146,14 +150,16 @@ def check_body(body, comment=False):
     problems.extend(check_environment(body, comment))
 
     for line in prose(body).splitlines():
-        for hint in re.finditer(r"</?([a-z][^<>\n]*)>", line):
-            name = re.match(r"[a-z]+", hint.group(1)).group(0)
-            if hint.group(0) != "<user>" and not hint.group(0).startswith("</") and name not in HTML_TAGS:
+        for hint in re.finditer(r"<[a-z/][^<>\n]*>", line):
+            tag = HTML_TAG.fullmatch(hint.group(0))
+            if hint.group(0) != "<user>" and not (tag and tag.group(1) in HTML_TAGS):
                 problems.append(f"template: replace the hint {hint.group(0)}")
 
+    versions = mod_list_versions(body)
     for pattern, message in PRIVACY:
         for match in pattern.finditer(body):
-            if pattern is IP_ADDRESS and VERSION_BEFORE.search(body[max(0, match.start() - 12):match.start()]):
+            if pattern is IP_ADDRESS and (VERSION_BEFORE.search(body[max(0, match.start() - 12):match.start()])
+                                          or (match.group(0), body.count("\n", 0, match.start())) in versions):
                 continue
             problems.append(f"privacy: '{match.group(0)}' is {message}")
     for match in ATTRIBUTION.finditer(body):
@@ -177,6 +183,35 @@ def list_items(text):
             item = None
     if item is not None:
         yield item
+
+
+def mod_list_versions(body):
+    """Return (number, line index) pairs for versions written after a package ID in a mod-list entry."""
+    found = set()
+    code_lines = set()
+    for block in FENCED_BLOCK.finditer(body):
+        first = body.count("\n", 0, block.start())
+        code_lines.update(range(first, first + block.group(0).count("\n") + 1))
+    heading = ""
+    in_item = False
+    for index, line in enumerate(body.splitlines()):
+        match = re.match(r"^#{1,6}\s+(.*)", line)
+        if match:
+            heading, in_item = match.group(1), False
+            continue
+        if index in code_lines:
+            in_item = False
+            continue
+        if re.match(r"^\s*(?:[-*+]|\d+[.)])\s+", line):
+            in_item = True
+        elif not (in_item and line.startswith((" ", "\t")) and line.strip()):
+            in_item = False
+        if not in_item or (heading and not ENVIRONMENT_SECTIONS.search(heading)):
+            continue
+        for number in IP_ADDRESS.finditer(line):
+            if AFTER_PACKAGE.search(line[:number.start()]):
+                found.add((number.group(0), index))
+    return found
 
 
 def check_environment(body, comment=False):

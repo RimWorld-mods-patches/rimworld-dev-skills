@@ -47,8 +47,10 @@ different draft as approval.
    the form's order, and put facts with no field of their own (such as the
    environment) in the closest one (mod list, versions, extra context). A field
    with `render:` adds its own code block, so mark it "paste without a code
-   block" in the approval comment. The person pastes each section into its
-   field when filing.
+   block" in the approval comment. When a person files it, they paste each
+   section into its field. When the agent files it (no save), the `###`
+   sections become the body, which is how GitHub stores a filed form anyway;
+   add the form's `labels` with `--label`.
 
 ## 2. Draft
 
@@ -131,7 +133,7 @@ python3 scripts/check_draft.py --comment <path-to>/comment.md
 
 A draft file starts with `Title: <title>`, a blank line, then the body. A
 comment for a duplicate issue has no title: check it with `--comment`, which
-skips the title and section checks. Fix every reported problem, or say in the
+skips the title and savegame checks. Fix every reported problem, or say in the
 approval comment why one is a false positive. The checker does not judge
 idioms, jargon or two-way words; you do.
 
@@ -157,14 +159,18 @@ idioms, jargon or two-way words; you do.
 2. File only after a person approves in the ticket, and file exactly the
    approved text.
    - **With a save:** the person files it, because `gh` cannot attach files.
-     They open a new issue in the browser, paste the approved title and body,
-     and drop the zip into the Savegame section. Ask them to reply with the
-     issue URL.
+     They open a new issue in the browser, paste the approved title and body
+     (or, for an issue form, each section into its field), and drop the zip
+     into the Savegame section or the template's field for files. Ask them to
+     reply with the issue URL.
    - **Without a save:** write the body, without the `Title:` line, to its own
      file, then run
      `gh issue create -R <owner>/<repo> --title "<title>" --body-file body.md`.
-   - **Duplicate:** post the approved comment on the existing issue with
-     `gh issue comment <number> -R <owner>/<repo> --body-file comment.md`.
+   - **Duplicate with a save:** the person posts the comment in the browser
+     and drops the zip into it, for the same reason. Ask them to reply with
+     the comment URL.
+   - **Duplicate without a save:** post the approved comment on the existing
+     issue with `gh issue comment <number> -R <owner>/<repo> --body-file comment.md`.
 3. After filing: link the issue URL on the Multica ticket, add the `upstream`
    label to the ticket, and note the URL on the compat fix ticket if there is one.
 

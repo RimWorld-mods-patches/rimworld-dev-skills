@@ -169,6 +169,7 @@ Savegame: the attached `replace-wood.zip` has one colonist and one wood wall.
                 found = problems(GOOD + "\n```\n" + leak + "\n```\n")
                 self.assertTrue(any(p.startswith("privacy:") for p in found))
         self.assertEqual([], problems(GOOD + "\n```\n/Users/<user>/Library\n/home/<user>/x\n```\n"))
+        self.assertTrue(any(p.startswith("privacy:") for p in problems(GOOD + "\n```\nc:\\users\\dave\\log\n```\n")))
 
     def test_comment_mode_skips_the_title_and_the_save(self):
         comment = "We see the same on RimWorld 1.7 with Multiplayer (MP).\nThe host keeps the old value.\n"
@@ -185,9 +186,25 @@ Savegame: the attached `replace-wood.zip` has one colonist and one wood wall.
     def test_folding_html_is_not_a_template_hint(self):
         folded = GOOD + "\n<details>\n<summary>Full log</summary>\n\n```\nlog\n```\n\n</details>\n"
         self.assertEqual([], problems(folded))
+        self.assertEqual([], problems(GOOD + '\n<img src="shot.png" width="300">\n'))
+        for hint in ("<summary of what the player sees>", "<code of the failing method>",
+                     "<details about the colony>"):
+            with self.subTest(hint=hint):
+                self.assertIn(f"template: replace the hint {hint}", problems(GOOD + "\n" + hint + "\n"))
 
     def test_four_part_version_after_a_package_id_is_not_an_address(self):
-        self.assertEqual([], problems(GOOD + "\n1. Harmony (`brrainz.harmony`) 2.3.6.0\n"))
+        self.assertEqual([], problems(GOOD + "\n## Environment\n\n1. Harmony (`brrainz.harmony`) 2.3.6.0\n"))
+        self.assertEqual([], problems(GOOD + "\n## Environment\n\n- Mods:\n  1. Core\n"
+                                             "  2. Harmony (`brrainz.harmony`) 2.3.6.0,\n     updated 2026-12-12\n"))
+        self.assertEqual([], problems(GOOD + "\nHarmony version 3.0.5.0 is loaded.\n"))
+
+    def test_addresses_outside_a_mod_list_entry_are_reported(self):
+        for leak in ("Connecting to (host) 192.168.1.20.", "`server` 10.0.0.12 refused.",
+                     "\n```\nConnected to server (direct) 192.168.1.20\n```",
+                     "\n```\n1. Harmony (`brrainz.harmony`) 192.168.1.20\n```"):
+            with self.subTest(leak=leak):
+                found = problems(GOOD + "\n" + leak + "\n")
+                self.assertTrue(any(p.startswith("privacy:") for p in found), found)
 
     def test_multiplayer_named_outside_the_mod_list_needs_no_link(self):
         cause = GOOD + "\nThe mod writes the value directly, and `rwmt.Multiplayer` does not watch it.\n"
