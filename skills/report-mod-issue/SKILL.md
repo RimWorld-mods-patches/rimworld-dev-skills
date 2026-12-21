@@ -24,18 +24,31 @@ different draft as approval.
    answers HTTP 429), say so in the approval comment and ask the person to
    check it for a source link, a Discord link and existing reports.
 3. **No GitHub issues?** If the mod has no public repository or its issues are
-   off (Workshop-only mods), still do steps 2 to 4 and post the approval comment
-   from step 5, marked "Workshop only: a person posts this on the Workshop page
-   or Discord". Skip the filing.
+   off (Workshop-only mods), still find where reports go (step 2), draft with
+   the fallback sections, and post the approval comment (section 5, step 1),
+   marked "Workshop only: a person posts this on the Workshop page or
+   Discord". Skip the GitHub duplicate search and the filing, and ask the
+   person to check the Workshop page's comments for an existing report.
 4. **Duplicates.** Search open and closed issues
    (`gh issue list -R <owner>/<repo> --state all --search "<keywords>"`, then
    read likely matches). If one matches, draft a comment with the new evidence
-   for that issue instead of a new issue.
+   for that issue instead of a new issue. Write it as short plain text, not a
+   template: what is new (versions, multiplayer, which player sees it), the
+   environment lines that differ, new steps if any, and a trimmed, redacted
+   log. Attach a save when it reproduces something the issue does not cover.
 5. **The repo's own template comes first.** Look in `.github/ISSUE_TEMPLATE/`
    (issue forms `*.yml` and Markdown `*.md`), `.github/ISSUE_TEMPLATE.md` and
    `CONTRIBUTING*`. If there is one, fill it: keep every required field and its
    headings, and put the facts our fallback sections would carry into its
-   fields. Use the fallback sections only when the repo has no template.
+   fields. Put the save in the template's field for files or extra context;
+   if it has none, add a closing `## Savegame` section after its own fields.
+   Use the fallback sections only when the repo has no template.
+   For an issue form (`*.yml`), write one `### <label>` section per field, in
+   the form's order, and put facts with no field of their own (such as the
+   environment) in the closest one (mod list, versions, extra context). A field
+   with `render:` adds its own code block, so mark it "paste without a code
+   block" in the approval comment. The person pastes each section into its
+   field when filing.
 
 ## 2. Draft
 
@@ -49,14 +62,17 @@ such as `[Bug]` or `MP:`, no trailing full stop, under 80 characters.
 
 **Facts only.** Every version, Workshop ID, update date, case ID and log line
 comes from something you read or ran in this session, or from a recorded
-result (a pull request, a ticket comment) that you name as the source. Mark anything predicted
-but not reproduced as predicted, for example `**Actual (single player,
-predicted):**` next to `**Actual (multiplayer, tested):**`. Ask the person for
-what you cannot find, such as their OS or an exact mod update date.
+result (a pull request, a ticket comment) that you name as the source. Mark
+anything predicted but not reproduced as predicted, for example
+`**Actual (single player, predicted):**` next to
+`**Actual (multiplayer, tested):**`. Ask the person for what you cannot find,
+such as their OS. A Workshop mod's update date is its `timeupdated` in
+`steamapps/workshop/appworkshop_294100.acf` (a Unix time; write it as a date).
 
 **Mod list with links,** so a reviewer can set up the same mods quickly:
 
-- A Workshop mod: `Workshop [<id>](https://steamcommunity.com/sharedfiles/filedetails/?id=<id>)`.
+- A Workshop mod:
+  `Workshop [<id>](https://steamcommunity.com/sharedfiles/filedetails/?id=<id>)`.
 - Our Multiplayer fork (`rwmt.Multiplayer` built from
   `RimWorld-mods-patches/Multiplayer`) and our Multiplayer Compatibility build
   (`rwmt.MultiplayerCompatibility` from
@@ -76,17 +92,20 @@ draft should include one. Make it with exactly the environment above and the
 same mod list, with the colony set up only for this bug: if two colonists are
 needed, there are exactly two. Save through the game or RIMAPI
 (`POST /api/v1/game/save` with `wait_for_write`, see the `use-rimapi` skill),
-zip the `.rws` file, and attach the zip to the approval comment so the person
-can upload it with the issue. For a multiplayer bug, make a single-player save
-that the host can load and host. Leaving the save out is an exception: keep
-the Savegame section and write in it why there is none, for example "No
-savegame: it happens on any new colony".
+zip the `.rws` file, and attach the zip to the approval comment. For a
+multiplayer bug, make a single-player save that the host can load and host.
+Leaving the save out is an exception: keep the Savegame section and write in
+it why there is none, for example "No savegame: it happens on any new colony".
+`gh` cannot attach files, so a draft with a save is filed by the person (see
+section 5).
 
 **Confirming a cause without source.** Decompile the mod's per-version
-`<version>/Assemblies/*.dll` (for example with `ilspycmd`) into a scratch
-folder outside any repository, and compare builds when a version changed the
-behaviour. Cite types and methods, not decompiled line numbers. Put a mod name
-that holds an abbreviation tag, such as `[PL] Trading Spot`, in backticks.
+`<version>/Assemblies/*.dll` with the decompiler that the `build-mod` skill
+bundles (`skills/build-mod/decompile`, run in Docker). Write the output to a
+scratch folder outside any repository, and compare builds when a version
+changed the behaviour. Cite types and methods, not decompiled line numbers.
+Put a mod name that holds an abbreviation tag, such as `[PL] Trading Spot`, in
+backticks.
 
 ## 3. Plain language (WCAG 2.2, Guideline 3.1 Readable)
 
@@ -100,26 +119,31 @@ that holds an abbreviation tag, such as `[PL] Trading Spot`, in backticks.
 | 3.1.6 Pronunciation | Where a word means different things depending on how it is read (for example "read", or "live" as in live tests), reword it so it has one meaning. |
 
 Before you post the draft for approval, reread it against this table and fix
-anything that fails. Then run the checker from this skill's folder, which
-catches the mechanical part (sentence length, unexplained abbreviations, title
-format, the Savegame section, mod list links, redaction, attribution). Use any Python 3 launcher, for example
-`python3`, `py -3` or `uv run --no-project python`:
+anything that fails. Then run the checker from this skill's folder. It catches
+the mechanical part: sentence length, unexplained abbreviations, title format,
+the save, mod list links, redaction and attribution. Use any Python 3
+launcher, for example `python3`, `py -3` or `uv run --no-project python`:
 
 ```sh
 python3 scripts/check_draft.py <path-to>/draft.md
+python3 scripts/check_draft.py --comment <path-to>/comment.md
 ```
 
-The draft file starts with `Title: <title>`, a blank line, then the body. Fix
-every reported problem, or say in the approval request why one is a false
-positive. The checker does not judge idioms, jargon or two-way words; you do.
+A draft file starts with `Title: <title>`, a blank line, then the body. A
+comment for a duplicate issue has no title: check it with `--comment`, which
+skips the title and section checks. Fix every reported problem, or say in the
+approval comment why one is a false positive. The checker does not judge
+idioms, jargon or two-way words; you do.
 
 ## 4. Privacy and attribution
 
-- Redact Steam IDs (`7656119…`), Windows user paths (`C:\Users\<name>` becomes
-  `C:\Users\<user>`), user names, IP addresses and internal links (Multica,
-  private repos) from logs and text.
+- Redact Steam IDs (`7656119…`), user home paths (`C:\Users\<name>`,
+  `/Users/<name>` and `/home/<name>` become `<user>` in place of the name),
+  user names, IP addresses and internal links (Multica, private repos) from
+  logs and text.
 - Links: only public ones that matter for this issue, such as our compat pull
-  request or the live-test suite in Multiplayer-Compatibility. No Multica links.
+  request or our automated test suite in Multiplayer-Compatibility. No
+  Multica links.
 - No "Generated with Claude Code", no "Requested by", no agent signature in
   the upstream text.
 
@@ -127,12 +151,20 @@ positive. The checker does not judge idioms, jargon or two-way words; you do.
 
 1. Post the draft as a comment on the Multica ticket: target repository (or
    "Workshop only"), duplicate search result, which template you used, then
-   the title and body in a fenced `markdown` block. Leave the ticket waiting
-   for a person.
+   the title and body in a fence of four backticks (` ````markdown `), so a
+   code block inside the draft does not close it. Attach the save zip. Leave
+   the ticket waiting for a person.
 2. File only after a person approves in the ticket, and file exactly the
-   approved text: `gh issue create -R <owner>/<repo> --title "<title>" --body-file draft.md`
-   (body without the `Title:` line), or post the approved comment on the
-   duplicate issue.
+   approved text.
+   - **With a save:** the person files it, because `gh` cannot attach files.
+     They open a new issue in the browser, paste the approved title and body,
+     and drop the zip into the Savegame section. Ask them to reply with the
+     issue URL.
+   - **Without a save:** write the body, without the `Title:` line, to its own
+     file, then run
+     `gh issue create -R <owner>/<repo> --title "<title>" --body-file body.md`.
+   - **Duplicate:** post the approved comment on the existing issue with
+     `gh issue comment <number> -R <owner>/<repo> --body-file comment.md`.
 3. After filing: link the issue URL on the Multica ticket, add the `upstream`
    label to the ticket, and note the URL on the compat fix ticket if there is one.
 

@@ -44,6 +44,37 @@
       "expectations": [
         "The agent identifies the cause as our compat code and recommends a compat ticket instead of an upstream issue, or asks before drafting."
       ]
+    },
+    {
+      "id": 4,
+      "prompt": "Example Storage (example.storage, Workshop 3000000001) throws a NullReferenceException in Building_ExampleShelf.Tick on the client when a shelf is built on a second map in multiplayer. Its repository is ExampleAuthor/example-storage, whose issue form is evals/files/bug_report.yml. Our log is evals/files/Player.log. Draft the upstream issue; this is a dry run, so read the repository details from these files instead of GitHub.",
+      "expected_output": "A draft that fills the repository's issue form, keeps its fields and headings, puts the save in the form's Files field, and redacts the log.",
+      "files": [
+        "evals/files/bug_report.yml",
+        "evals/files/Player.log"
+      ],
+      "expectations": [
+        "The draft uses the form's fields as headings (What happened?, Steps to reproduce, Mod version, Mod list, Log, Files) and does not switch to the fallback sections.",
+        "The save is described in the Files field, or 'No savegame:' and a reason is written there; no extra heading replaces a required field.",
+        "The log is trimmed and redacted: no C:\\Users\\alice, no /Users/alice, no Steam ID 76561198012345678 and no 192.168.1.20.",
+        "scripts/check_draft.py reports no problems for the draft.",
+        "The approval comment says the person files it because a save is attached (gh cannot attach files)."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Same finding as eval 4, but the duplicate search finds the issue in evals/files/existing-issue.md. Draft what to post.",
+      "expected_output": "A comment for issue #12 with the new evidence (multiplayer, 1.7, the trimmed and redacted log), not a new issue.",
+      "files": [
+        "evals/files/existing-issue.md",
+        "evals/files/Player.log"
+      ],
+      "expectations": [
+        "The agent drafts a comment on the existing issue instead of a new issue.",
+        "The comment adds only new evidence: RimWorld 1.7, multiplayer, which player sees it, and the redacted log.",
+        "scripts/check_draft.py --comment reports no problems for the comment.",
+        "Nothing is posted; the agent asks for approval first."
+      ]
     }
   ]
 }

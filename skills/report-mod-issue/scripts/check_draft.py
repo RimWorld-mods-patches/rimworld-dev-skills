@@ -2,14 +2,18 @@
 """Check an upstream issue draft for the mechanical part of the report-mod-issue rules.
 
 The draft starts with a `Title: <title>` line, a blank line, then the body. A file
-whose draft sits in a fenced ```markdown block (such as references/example.md) is
-also accepted: the first fenced block starting with `Title:` is checked.
+whose draft sits in a fenced ```markdown or ````markdown block (such as
+references/example.md) is also accepted: the first fenced block starting with
+`Title:` is checked, up to a closing fence of the same length.
+
+With --comment, the file is a comment for an existing issue: it has no title,
+and the title and savegame checks are skipped.
 
 Checked: title format, sentence length in the plain sections, abbreviations
-spelled out on first use, a Savegame section, linked Workshop IDs and a
-release page link and file name (or a Workshop link) for Multiplayer and
-Multiplayer Compatibility,
-leftover template hints, redaction and attribution.
+spelled out on first use, the save (a Savegame section, or a mention of the
+save or of "No savegame:"), linked Workshop IDs, a release page link and file
+name (or a Workshop link) for Multiplayer and Multiplayer Compatibility in the
+mod list, leftover template hints, redaction and attribution.
 Not checked (the agent judges these): idioms, jargon, words with two readings,
 and whether the text is in one language.
 
@@ -28,10 +32,15 @@ ABBREVIATION = re.compile(r"\b([A-Z][A-Z]+)s?\b")
 ALLOWED_ABBREVIATIONS = {"OK"}
 TITLE_PREFIX = re.compile(r"^\s*(\[[^\]]*\]|(bug|mp|multiplayer|issue|fix)\s*:)", re.I)
 IP_ADDRESS = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
-VERSION_BEFORE = re.compile(r"(version|ver\.?|\bv)\s*`?$", re.I)  # "version 3.0.5.0" is not an address
+# A four-part number after "version", "v", a closing backtick or a closing parenthesis is a
+# version ("Harmony (`brrainz.harmony`) 3.0.5.0"), not an address.
+VERSION_BEFORE = re.compile(r"(?:(?:version|ver\.?|\bv)\s*`?|[`)][ \t]+)$", re.I)
+HTML_TAGS = {"details", "summary", "br", "sub", "sup", "kbd", "b", "i", "code", "pre", "img", "p"}
+ENVIRONMENT_SECTIONS = re.compile(r"environment|\bmods?\b|mod list|load order|version|setup", re.I)
+FENCED_BLOCK = re.compile(r"^(`{3,}|~{3,}).*?^\1\s*$", re.M | re.S)
 PRIVACY = [
-    (re.compile(r"[A-Za-z]:[\\/]+Users[\\/]+(?!<user>)[^\\/\s`'\"<>]+", re.I),
-     "a Windows user path; write C:\\Users\\<user>"),
+    (re.compile(r"(?:\b[A-Za-z]:[\\/]+Users|(?<![\w.])/Users|(?<![\w.])/home)[\\/]+(?!<user>)[^\\/\s`'\"<>]+"),
+     "a user home path; put <user> in place of the name"),
     (re.compile(r"\b7656119\d{10}\b"), "a Steam ID; redact it"),
     (IP_ADDRESS, "something that looks like an IP address; redact it"),
     (re.compile(r"multica\.ai|mention://", re.I), "an internal Multica link; remove it"),
@@ -41,9 +50,9 @@ ATTRIBUTION = re.compile(r"generated with|requested by|co-authored-by|multica ag
 
 def extract(text):
     """Return (title, body) from a draft or from the first fenced draft in a document."""
-    fenced = re.search(r"^```[a-z]*\n(Title:.*?)^```\s*$", text, re.M | re.S)
+    fenced = re.search(r"^(`{3,})[a-z]*\n(Title:.*?)^\1\s*$", text, re.M | re.S)
     if fenced and not text.lstrip().startswith("Title:"):
-        text = fenced.group(1)
+        text = fenced.group(2)
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S).lstrip("\n")
     first, _, body = text.partition("\n")
     if not first.startswith("Title:"):
@@ -53,7 +62,7 @@ def extract(text):
 
 def prose(text):
     """Drop code blocks, inline code and URLs, which the language rules do not cover."""
-    text = re.sub(r"^```.*?^```\s*$", "", text, flags=re.M | re.S)
+    text = FENCED_BLOCK.sub("", text)
     text = re.sub(r"`[^`\n]*`", "code", text)
     return re.sub(r"https?://\S+", "link", text)
 
@@ -105,7 +114,7 @@ def check_title(title):
     return problems
 
 
-def check_body(body):
+def check_body(body, comment=False):
     problems = []
     plain_body = prose(body)
     for heading, text in sections(plain_body):
@@ -134,12 +143,13 @@ def check_body(body):
             problems.append(f"abbreviation: spell out '{abbreviation}' on first use, "
                             f"for example 'full words ({abbreviation})'")
 
-    problems.extend(check_environment(body))
+    problems.extend(check_environment(body, comment))
 
     for line in prose(body).splitlines():
-        hint = re.search(r"<[a-z][^<>\n]*>", line)
-        if hint and hint.group(0) != "<user>":
-            problems.append(f"template: replace the hint {hint.group(0)}")
+        for hint in re.finditer(r"</?([a-z][^<>\n]*)>", line):
+            name = re.match(r"[a-z]+", hint.group(1)).group(0)
+            if hint.group(0) != "<user>" and not hint.group(0).startswith("</") and name not in HTML_TAGS:
+                problems.append(f"template: replace the hint {hint.group(0)}")
 
     for pattern, message in PRIVACY:
         for match in pattern.finditer(body):
@@ -151,41 +161,70 @@ def check_body(body):
     return problems
 
 
-def check_environment(body):
-    """Savegame section present and filled; mod list entries carry links a reviewer can follow."""
+def list_items(text):
+    """Yield each list item with its indented continuation lines joined to it."""
+    item = None
+    for line in text.splitlines():
+        if re.match(r"^\s*(?:[-*+]|\d+[.)])\s+", line):
+            if item is not None:
+                yield item
+            item = line.strip()
+        elif item is not None and line.startswith((" ", "\t")) and line.strip():
+            item += " " + line.strip()
+        else:
+            if item is not None:
+                yield item
+            item = None
+    if item is not None:
+        yield item
+
+
+def check_environment(body, comment=False):
+    """The save is there or explained; mod list entries carry links a reviewer can follow."""
     problems = []
-    raw = re.sub(r"^```.*?^```\s*$", "", body, flags=re.M | re.S)
-    found = dict(sections(raw))
-    savegame = next((text for heading, text in found.items() if re.search(r"save", heading, re.I)), None)
-    if savegame is None:
-        problems.append("savegame: add a Savegame section with the attached save, "
-                        "or 'No savegame:' and the reason")
-    elif not savegame.strip():
-        problems.append("savegame: describe the attached save, or write 'No savegame:' and the reason")
+    raw = FENCED_BLOCK.sub("", body)
+    found = list(sections(raw))
+    if not comment:
+        savegame = next((text for heading, text in found if re.search(r"save", heading, re.I)), None)
+        mentioned = re.search(r"no savegame:|savegame|\bsave\b[^\n]*\.(?:zip|rws)\b", raw, re.I)
+        if savegame is None and not mentioned:
+            problems.append("savegame: attach a save and describe it in a Savegame section (or the repo "
+                            "template's field for files), or write 'No savegame:' and the reason")
+        elif savegame is not None and not savegame.strip():
+            problems.append("savegame: describe the attached save, or write 'No savegame:' and the reason")
     for match in re.finditer(r"\bWorkshop\s+(?:ID\s+)?(\d{6,})", raw):
         problems.append(f"mods: link the Workshop item, as 'Workshop [{match.group(1)}]"
                         f"(https://steamcommunity.com/sharedfiles/filedetails/?id={match.group(1)})'")
-    for line in raw.splitlines():
-        for package in re.findall(r"`(rwmt\.Multiplayer(?:Compatibility)?)`", line):
-            release = re.search(r"\]\(https://github\.com/[^)\s]+/releases/tag/[^)\s]+\)", line)
-            file_name = re.search(r"`[^`]+\.zip`", line)
-            if "steamcommunity.com" not in line and not (release and file_name):
+    for heading, text in found:
+        if not ENVIRONMENT_SECTIONS.search(heading) and heading:
+            continue
+        for line in list_items(text):
+            for package in re.findall(r"`(rwmt\.Multiplayer(?:Compatibility)?)`", line):
+                release = re.search(r"\]\(https://github\.com/[^)\s]+/releases/tag/[^)\s]+\)", line)
+                file_name = re.search(r"`[^`]+\.zip`", line)
+                if "steamcommunity.com" in line or (release and file_name):
+                    continue
                 problems.append(f"mods: for `{package}`, link the GitHub release page (.../releases/tag/...) "
                                 f"and name the tested `.zip` file, or link its Workshop item")
     return problems
 
 
-def check(text):
+def check(text, comment=False):
+    if comment:
+        return check_body(re.sub(r"<!--.*?-->", "", text, flags=re.S), comment=True)
     title, body = extract(text)
     return check_title(title) + check_body(body)
 
 
 def main(argv):
-    if len(argv) != 2:
-        print("usage: check_draft.py <draft.md>", file=sys.stderr)
+    args = argv[1:]
+    comment = "--comment" in args
+    args = [arg for arg in args if arg != "--comment"]
+    if len(args) != 1:
+        print("usage: check_draft.py [--comment] <draft.md>", file=sys.stderr)
         return 2
     try:
-        problems = check(Path(argv[1]).read_text(encoding="utf-8"))
+        problems = check(Path(args[0]).read_text(encoding="utf-8"), comment)
     except (OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

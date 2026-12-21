@@ -20,11 +20,19 @@ desync (the two players' games stop matching), a wrong result or an error.>
 - Downloadable content (DLC): <none, or the list>
 - Operating system: <name and version>
 - Mods, in load order (the smallest list that reproduces it):
-  1. Harmony (`brrainz.harmony`), Workshop [2009463077](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077), updated <YYYY-MM-DD>
+  1. Harmony (`brrainz.harmony`), version <x.y.z.w>,
+     Workshop [2009463077](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077),
+     updated <YYYY-MM-DD>
   2. Core
-  3. Multiplayer (`rwmt.Multiplayer`), build <date>+<commit>: from the [integration release](https://github.com/RimWorld-mods-patches/Multiplayer/releases/tag/integration-latest), download `Multiplayer-mod-integration.<date>+<commit>.zip`
-  4. Multiplayer Compatibility (`rwmt.MultiplayerCompatibility`), build <date>+<commit>: from the [integration release](https://github.com/RimWorld-mods-patches/Multiplayer-Compatibility/releases/tag/integration-latest), download `Multiplayer-Compatibility-integration.<date>+<commit>.zip`
-  5. <Mod name> (`<packageId>`), version <x.y.z or "none">, Workshop [<id>](https://steamcommunity.com/sharedfiles/filedetails/?id=<id>), updated <YYYY-MM-DD>
+  3. Multiplayer (`rwmt.Multiplayer`), build <date>+<commit>:
+     from the [integration release](https://github.com/RimWorld-mods-patches/Multiplayer/releases/tag/integration-latest),
+     download `Multiplayer-mod-integration.<date>+<commit>.zip`
+  4. Multiplayer Compatibility (`rwmt.MultiplayerCompatibility`), build <date>+<commit>:
+     from the [integration release](https://github.com/RimWorld-mods-patches/Multiplayer-Compatibility/releases/tag/integration-latest),
+     download `Multiplayer-Compatibility-integration.<date>+<commit>.zip`
+  5. <Mod name> (`<packageId>`), version <x.y.z, or "no version number">,
+     Workshop [<id>](https://steamcommunity.com/sharedfiles/filedetails/?id=<id>),
+     updated <YYYY-MM-DD>
 
 <Keep Multiplayer and Multiplayer Compatibility only when the bug needs them.>
 
@@ -50,8 +58,9 @@ write "No savegame:" and the reason.>
 
 ## Evidence
 
-<One plain sentence first. Then the live-test case ID and result, the runner
-command, and a trimmed log or desync trace in a code block.>
+<One plain sentence first. Then our automated test case ID and result, the
+command that runs the test suite, and a trimmed log or desync trace in a code
+block. Fold a long log in <details> with a <summary> line.>
 
 ## Cause
 
@@ -67,4 +76,4 @@ make one.>
 ## Links
 
 <Optional. Only public links that matter for this issue, such as our compat
-pull request or the live-test suite. No Multica links.>
+pull request or our automated test suite. No Multica links.>

@@ -106,7 +106,7 @@ class CheckDraftTests(unittest.TestCase):
 
     def test_savegame_section_is_required_and_filled(self):
         without = GOOD.replace("## Savegame\n\nNo savegame: it happens on any new colony.\n\n", "")
-        self.assertTrue(any(p.startswith("savegame: add") for p in problems(without)))
+        self.assertTrue(any(p.startswith("savegame: attach") for p in problems(without)))
         empty = GOOD.replace("No savegame: it happens on any new colony.\n", "")
         self.assertTrue(any(p.startswith("savegame: describe") for p in problems(empty)))
 
@@ -131,6 +131,82 @@ class CheckDraftTests(unittest.TestCase):
                 self.assertTrue(any(p.startswith(f"mods: for `{package}`") for p in problems(direct)))
                 linked = no_file.rstrip("\n") + ", download `Multiplayer-mod-integration.20261206+457e0f2.zip`\n"
                 self.assertEqual([], problems(linked))
+
+    def test_repo_template_draft_passes_with_the_save_in_its_own_field(self):
+        draft = """Title: Replace designator always uses wood
+
+### Describe the bug
+
+The replace tool always builds the new wall from wood.
+
+### To reproduce
+
+1. Pick the replace tool and choose steel.
+2. Click a wood wall.
+
+### Expected behavior
+
+A steel wall.
+
+### Mod version
+
+1.2.0
+
+### Additional context
+
+Savegame: the attached `replace-wood.zip` has one colonist and one wood wall.
+"""
+        self.assertEqual([], problems(draft))
+        no_save = draft.replace("Savegame: the attached `replace-wood.zip` has one colonist and one wood wall.",
+                                "Nothing else.")
+        self.assertTrue(any(p.startswith("savegame: attach") for p in problems(no_save)))
+        self.assertEqual([], problems(no_save.replace("Nothing else.", "No savegame: any new colony shows it.")))
+
+    def test_home_paths_on_every_os_are_redacted(self):
+        for leak in ("/Users/alice/Library/Application Support/RimWorld/Player.log",
+                     "/home/bob/.config/unity3d/Player.log"):
+            with self.subTest(leak=leak):
+                found = problems(GOOD + "\n```\n" + leak + "\n```\n")
+                self.assertTrue(any(p.startswith("privacy:") for p in found))
+        self.assertEqual([], problems(GOOD + "\n```\n/Users/<user>/Library\n/home/<user>/x\n```\n"))
+
+    def test_comment_mode_skips_the_title_and_the_save(self):
+        comment = "We see the same on RimWorld 1.7 with Multiplayer (MP).\nThe host keeps the old value.\n"
+        self.assertEqual([], check_draft.check(comment, comment=True))
+        self.assertTrue(any(p.startswith("abbreviation:") for p in check_draft.check(comment + "UI too.\n", comment=True)))
+        with self.assertRaises(ValueError):
+            check_draft.check(comment)
+
+    def test_four_backtick_fence_keeps_an_inner_code_block(self):
+        inner = GOOD + "\n```\nsome log line\n```\n\nThe UI shows it.\n"
+        document = "Notes.\n\n````markdown\n" + inner + "````\n"
+        self.assertTrue(any("'UI'" in p for p in problems(document)))
+
+    def test_folding_html_is_not_a_template_hint(self):
+        folded = GOOD + "\n<details>\n<summary>Full log</summary>\n\n```\nlog\n```\n\n</details>\n"
+        self.assertEqual([], problems(folded))
+
+    def test_four_part_version_after_a_package_id_is_not_an_address(self):
+        self.assertEqual([], problems(GOOD + "\n1. Harmony (`brrainz.harmony`) 2.3.6.0\n"))
+
+    def test_multiplayer_named_outside_the_mod_list_needs_no_link(self):
+        cause = GOOD + "\nThe mod writes the value directly, and `rwmt.Multiplayer` does not watch it.\n"
+        self.assertEqual([], problems(cause))
+
+    def test_mod_list_entry_may_continue_on_the_next_line(self):
+        entry = GOOD + ("\n## Environment\n\n1. Multiplayer (`rwmt.Multiplayer`), build 20261206+457e0f2:\n"
+                        "   from the [integration release](https://github.com/RimWorld-mods-patches/"
+                        "Multiplayer/releases/tag/integration-latest),\n"
+                        "   download `Multiplayer-mod-integration.20261206+457e0f2.zip`\n")
+        self.assertEqual([], problems(entry))
+
+    def test_main_takes_a_comment_flag(self):
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "comment.md")
+            Path(path).write_text("The host keeps the old value.\n", encoding="utf-8")
+            self.assertEqual(0, check_draft.main(["check_draft.py", "--comment", path]))
+            self.assertEqual(2, check_draft.main(["check_draft.py", path]))
 
     def test_attribution(self):
         for line in ("Generated with Claude Code", "Requested by someone", "— Claude, Multica agent"):
