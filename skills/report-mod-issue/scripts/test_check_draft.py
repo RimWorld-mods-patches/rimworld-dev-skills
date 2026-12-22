@@ -187,6 +187,7 @@ Savegame: the attached `replace-wood.zip` has one colonist and one wood wall.
         folded = GOOD + "\n<details>\n<summary>Full log</summary>\n\n```\nlog\n```\n\n</details>\n"
         self.assertEqual([], problems(folded))
         self.assertEqual([], problems(GOOD + '\n<img src="shot.png" width="300">\n'))
+        self.assertEqual([], problems(GOOD + "\n<details open>\n<summary>Log</summary>\n\nText.\n\n</details>\n"))
         for hint in ("<summary of what the player sees>", "<code of the failing method>",
                      "<details about the colony>"):
             with self.subTest(hint=hint):

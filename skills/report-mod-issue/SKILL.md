@@ -46,11 +46,12 @@ different draft as approval.
    For an issue form (`*.yml`), write one `### <label>` section per field, in
    the form's order, and put facts with no field of their own (such as the
    environment) in the closest one (mod list, versions, extra context). A field
-   with `render:` adds its own code block, so mark it "paste without a code
-   block" in the approval comment. When a person files it, they paste each
+   with `render:` gets a code block when filed through the form. Keep that
+   code block in the draft, and note in the approval comment that a person
+   pasting into the form leaves it out. When a person files it, they paste each
    section into its field. When the agent files it (no save), the `###`
-   sections become the body, which is how GitHub stores a filed form anyway;
-   add the form's `labels` with `--label`.
+   sections, code blocks included, become the body, which is how GitHub stores
+   a filed form anyway; add the form's `labels` with `--label`.
 
 ## 2. Draft
 

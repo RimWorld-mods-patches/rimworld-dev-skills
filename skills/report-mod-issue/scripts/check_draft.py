@@ -38,7 +38,9 @@ VERSION_BEFORE = re.compile(r"(?:version|ver\.?|\bv)\s*`?$", re.I)
 # or a closing parenthesis is a version too: "Harmony (`brrainz.harmony`) 3.0.5.0".
 AFTER_PACKAGE = re.compile(r"[`)][ \t]+$")
 HTML_TAGS = {"details", "summary", "br", "sub", "sup", "kbd", "b", "i", "code", "pre", "img", "p"}
-HTML_TAG = re.compile(r"</?([a-z]+)(?:\s+[a-z-]+=(?:\"[^\"]*\"|'[^']*'|[^\s>]+))*\s*/?>")
+# Attributes are name=value pairs, or a known bare (boolean) attribute such as <details open>.
+# Any bare word is not allowed: "<summary of what the player sees>" is a template hint.
+HTML_TAG = re.compile(r"</?([a-z]+)(?:\s+(?:[a-z-]+=(?:\"[^\"]*\"|'[^']*'|[^\s>]+)|open|hidden))*\s*/?>")
 ENVIRONMENT_SECTIONS = re.compile(r"environment|\bmods?\b|mod list|load order|version|setup", re.I)
 FENCED_BLOCK = re.compile(r"^(`{3,}|~{3,}).*?^\1\s*$", re.M | re.S)
 PRIVACY = [
